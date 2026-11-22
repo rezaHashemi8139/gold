@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../router.dart';
+import '../theme_mode.dart';
 
 /// The side menu opened from the ☰ button. Add a ListTile here for each new
 /// page you add in router.dart.
@@ -51,6 +52,53 @@ class AppDrawer extends StatelessWidget {
             title: const Text('ماشین حساب طلا'),
             selected: current == Routes.calculator,
             onTap: () => open(Routes.calculator),
+          ),
+          const Divider(),
+          const _ThemeModePicker(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Light / dark / follow-the-phone switch at the bottom of the menu.
+class _ThemeModePicker extends StatelessWidget {
+  const _ThemeModePicker();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = ThemeModeScope.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('حالت نمایش', style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<ThemeMode>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  icon: Icon(Icons.light_mode_outlined),
+                  label: Text('روشن'),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  icon: Icon(Icons.dark_mode_outlined),
+                  label: Text('تیره'),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.system,
+                  icon: Icon(Icons.brightness_auto_outlined),
+                  label: Text('سیستم'),
+                ),
+              ],
+              selected: {controller.value},
+              onSelectionChanged: (s) => controller.set(s.single),
+            ),
           ),
         ],
       ),

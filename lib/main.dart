@@ -6,6 +6,7 @@ import 'background.dart';
 import 'notifications.dart';
 import 'prices.dart';
 import 'router.dart';
+import 'theme_mode.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,26 +38,39 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   // Created once, so rebuilding the app doesn't reset navigation.
   late final GoRouter _router = createRouter(loadPrices: widget.loadPrices);
+  final _themeMode = ThemeModeController();
+
+  @override
+  void initState() {
+    super.initState();
+    _themeMode.load();
+  }
 
   @override
   void dispose() {
     _router.dispose();
+    _themeMode.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'طلا',
-      debugShowCheckedModeBanner: false,
-      routerConfig: _router,
-      // Persian language + right-to-left layout for the whole app.
-      locale: const Locale('fa', 'IR'),
-      supportedLocales: const [Locale('fa', 'IR')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(
-        fontFamily: 'Vazirmatn',
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.amber),
+    return ThemeModeScope(
+      controller: _themeMode,
+      child: ValueListenableBuilder(
+        valueListenable: _themeMode,
+        builder: (context, mode, _) => MaterialApp.router(
+          title: 'طلا',
+          debugShowCheckedModeBanner: false,
+          routerConfig: _router,
+          // Persian language + right-to-left layout for the whole app.
+          locale: const Locale('fa', 'IR'),
+          supportedLocales: const [Locale('fa', 'IR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: buildTheme(Brightness.light),
+          darkTheme: buildTheme(Brightness.dark),
+          themeMode: mode,
+        ),
       ),
     );
   }

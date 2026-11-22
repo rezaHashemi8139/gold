@@ -144,8 +144,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         value: formatNumber(p.gold24),
         unit: 'تومان / گرم',
       ),
-      _realPriceTile(karat: '۱۸', market: p.gold18, real: p.realGold18),
-      _realPriceTile(karat: '۲۴', market: p.gold24, real: p.realGold24),
+      _realPriceTile(
+        karat: '۱۸',
+        market: p.gold18,
+        real: p.realGold18,
+        brightness: theme.brightness,
+      ),
+      _realPriceTile(
+        karat: '۲۴',
+        market: p.gold24,
+        real: p.realGold24,
+        brightness: theme.brightness,
+      ),
     ];
 
     return RefreshIndicator(
@@ -207,15 +217,20 @@ Widget _realPriceTile({
   required String karat,
   required double market,
   required double real,
+  required Brightness brightness,
 }) {
   final bubble = Bubble(market: market, real: real);
+  // Dark green is hard to read on a dark background, so use a lighter one.
+  final green = brightness == Brightness.dark
+      ? Colors.green.shade300
+      : Colors.green.shade700;
   return _PriceTile(
     icon: Icons.calculate_outlined,
     title: 'قیمت واقعی $karat عیار',
     value: formatNumber(real),
     unit: 'تومان / گرم',
     note: shortBubbleText(bubble),
-    noteColor: bubble.isPositive ? null : Colors.green.shade700,
+    noteColor: bubble.isPositive ? null : green,
     noteIsError: bubble.isPositive,
   );
 }
