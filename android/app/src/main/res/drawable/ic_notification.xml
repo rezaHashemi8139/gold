@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome gold-bars silhouette for the status-bar notification icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M7.6,8.5h8.8l1.1,5H6.5z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M2.5,14.5h8.8l1.1,5H1.4z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12.7,14.5h8.8l1.1,5H11.6z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M18.5,3l0.6,1.9 1.9,0.6 -1.9,0.6 -0.6,1.9 -0.6,-1.9 -1.9,-0.6 1.9,-0.6z" />
+</vector>
