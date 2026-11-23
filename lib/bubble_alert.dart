@@ -19,7 +19,15 @@ const _alertedKey = 'negative_bubble_alerted';
   return (notify: true, alerted: true);
 }
 
-/// Called by the hourly background check.
+/// Forgets an earlier alert, so turning the alert back on while the bubble
+/// is already negative sends it again.
+Future<void> resetNegativeBubbleAlert() async {
+  try {
+    await SharedPreferencesAsync().remove(_alertedKey);
+  } catch (_) {}
+}
+
+/// Called by the background check.
 Future<void> checkNegativeBubble(Prices p) async {
   final prefs = SharedPreferencesAsync();
   final decision = negativeBubbleDecision(

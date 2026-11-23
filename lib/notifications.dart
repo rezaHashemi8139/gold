@@ -57,6 +57,21 @@ Future<void> requestNotificationPermission() async {
       ?.requestPermissions(alert: true, sound: true);
 }
 
+/// Whether alarms can go off at an exact time (Android 12+ needs a
+/// permission for that; older versions always can).
+Future<bool> canScheduleExactAlarms() async {
+  try {
+    return await _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >()
+            ?.canScheduleExactNotifications() ??
+        false;
+  } catch (e) {
+    return false;
+  }
+}
+
 /// Title and body for the 18k gold notification.
 ({String title, String body}) gold18NotificationText(Prices p) {
   final bubble = Bubble(market: p.gold18, real: p.realGold18);

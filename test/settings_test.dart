@@ -22,6 +22,14 @@ Future<void> _openMenu(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// The settings list is longer than the test screen, so scroll first.
+Future<void> _tapText(WidgetTester tester, String text) async {
+  await tester.ensureVisible(find.text(text));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(text));
+  await tester.pumpAndSettle();
+}
+
 NotificationInterval? _selected(WidgetTester tester) => tester
     .widget<RadioGroup<NotificationInterval>>(
       find.byType(RadioGroup<NotificationInterval>),
@@ -53,13 +61,35 @@ void main() {
     },
   );
 
-  test('intervals: 30 minutes, 1 hour, or off', () {
-    expect(
-      NotificationInterval.every30Minutes.frequency,
-      const Duration(minutes: 30),
-    );
-    expect(NotificationInterval.hourly.frequency, const Duration(hours: 1));
-    expect(NotificationInterval.off.frequency, isNull);
+  test('interval options: 15 minutes to 12 hours, or off', () {
+    expect(NotificationInterval.values.map((i) => i.frequency).toList(), const [
+      Duration(minutes: 15),
+      Duration(minutes: 30),
+      Duration(minutes: 45),
+      Duration(hours: 1),
+      Duration(hours: 2),
+      Duration(hours: 5),
+      Duration(hours: 10),
+      Duration(hours: 12),
+      null,
+    ]);
+  });
+
+  test(
+    'picking an interval starts its schedule at the next full hour',
+    () async {
+      await saveNotificationInterval(
+        NotificationInterval.every5Hours,
+        now: DateTime(2026, 11, 23, 13, 20),
+      );
+      expect(await loadNotificationAnchor(), DateTime(2026, 11, 23, 14));
+    },
+  );
+
+  test('negative bubble alert is on until turned off', () async {
+    expect(await loadNegativeBubbleAlertEnabled(), isTrue);
+    await saveNegativeBubbleAlertEnabled(false);
+    expect(await loadNegativeBubbleAlertEnabled(), isFalse);
   });
 
   testWidgets('settings page is in the menu and saves the interval', (
@@ -74,13 +104,11 @@ void main() {
     expect(find.byType(SettingsPage), findsOneWidget);
     expect(_selected(tester), NotificationInterval.hourly);
 
-    await tester.tap(find.text('خاموش'));
-    await tester.pumpAndSettle();
+    await _tapText(tester, 'خاموش');
     expect(_selected(tester), NotificationInterval.off);
     expect(await loadNotificationInterval(), NotificationInterval.off);
 
-    await tester.tap(find.text('هر ۳۰ دقیقه'));
-    await tester.pumpAndSettle();
+    await _tapText(tester, 'هر ۳۰ دقیقه');
     expect(
       await loadNotificationInterval(),
       NotificationInterval.every30Minutes,
@@ -89,28 +117,46 @@ void main() {
     await tester.pumpWidget(const SizedBox()); // stop the 30s timer
   });
 
-  testWidgets('changing the interval reschedules the background task', (
+  testWidgets('changing a setting reschedules the background check', (
     tester,
   ) async {
-    final applied = <NotificationInterval>[];
+    var reschedules = 0;
     await tester.pumpWidget(
       MaterialApp(
-        home: Builder(
-          builder: (context) =>
-              SettingsPage(applyInterval: (i) async => applied.add(i)),
+        home: SettingsPage(
+          reschedule: () async => reschedules++,
+          now: () => DateTime(2026, 11, 23, 13, 20),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('خاموش'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('خاموش')); // already selected: no-op
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('هر ساعت'));
+    await _tapText(tester, 'خاموش');
+    await _tapText(tester, 'خاموش'); // already selected: no-op
+    await _tapText(tester, 'هر ساعت');
+    expect(reschedules, 2);
+
+    await _tapText(tester, 'هشدار حباب منفی');
+    expect(await loadNegativeBubbleAlertEnabled(), isFalse);
+    expect(reschedules, 3);
+  });
+
+  testWidgets('shows when the next notification comes', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsPage(
+          reschedule: () async {},
+          now: () => DateTime(2026, 11, 23, 13, 20),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    expect(applied, [NotificationInterval.off, NotificationInterval.hourly]);
+    await _tapText(tester, 'هر ۲ ساعت');
+    expect(find.textContaining('اعلان بعدی: ساعت ۱۴:۰۰'), findsOneWidget);
+
+    await _tapText(tester, 'خاموش');
+    expect(find.textContaining('اعلان بعدی'), findsNothing);
   });
 
   testWidgets('menu footer shows the version and developer', (tester) async {

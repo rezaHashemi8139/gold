@@ -11,17 +11,17 @@ import 'theme_mode.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
-  _setUpHourlyNotifications();
+  _setUpNotifications();
 }
 
 /// Runs after the UI is up, so the permission dialog appears over the app.
-Future<void> _setUpHourlyNotifications() async {
+Future<void> _setUpNotifications() async {
   try {
     await initNotifications();
     await requestNotificationPermission();
     await initBackgroundUpdates();
   } catch (e) {
-    debugPrint('Setting up hourly notifications failed: $e');
+    debugPrint('Setting up notifications failed: $e');
   }
 }
 
