@@ -41,9 +41,8 @@ class ThemeModeScope extends InheritedNotifier<ThemeModeController> {
     required super.child,
   }) : super(notifier: controller);
 
-  static ThemeModeController of(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<ThemeModeScope>()!
-      .notifier!;
+  static ThemeModeController of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ThemeModeScope>()!.notifier!;
 }
 
 ThemeData buildTheme(Brightness brightness) => ThemeData(

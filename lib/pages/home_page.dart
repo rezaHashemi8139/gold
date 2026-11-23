@@ -118,44 +118,61 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
 
     final theme = Theme.of(context);
+    final meltedGold = p.meltedGold;
     // Market prices first, calculated prices last.
-    final tiles = [
-      _PriceTile(
-        icon: Icons.public,
-        title: 'انس طلا',
-        value: formatNumber(p.ounce, decimals: 2),
-        unit: 'دلار',
-      ),
-      _PriceTile(
-        icon: Icons.attach_money,
-        title: 'دلار آمریکا',
-        value: formatNumber(p.dollar),
-        unit: 'تومان',
-      ),
-      _PriceTile(
-        icon: Icons.diamond_outlined,
-        title: 'طلای ۱۸ عیار',
-        value: formatNumber(p.gold18),
-        unit: 'تومان / گرم',
-      ),
-      _PriceTile(
-        icon: Icons.diamond_outlined,
-        title: 'طلای ۲۴ عیار',
-        value: formatNumber(p.gold24),
-        unit: 'تومان / گرم',
-      ),
-      _realPriceTile(
-        karat: '۱۸',
-        market: p.gold18,
-        real: p.realGold18,
-        brightness: theme.brightness,
-      ),
-      _realPriceTile(
-        karat: '۲۴',
-        market: p.gold24,
-        real: p.realGold24,
-        brightness: theme.brightness,
-      ),
+    final rows = [
+      [
+        _PriceTile(
+          icon: Icons.public,
+          title: 'انس طلا',
+          value: formatNumber(p.ounce, decimals: 2),
+          unit: 'دلار',
+        ),
+        _PriceTile(
+          icon: Icons.attach_money,
+          title: 'دلار آمریکا',
+          value: formatNumber(p.dollar),
+          unit: 'تومان',
+        ),
+      ],
+      [
+        _PriceTile(
+          icon: Icons.diamond_outlined,
+          title: 'طلای ۱۸ عیار',
+          value: formatNumber(p.gold18),
+          unit: 'تومان / گرم',
+        ),
+        _PriceTile(
+          icon: Icons.diamond_outlined,
+          title: 'طلای ۲۴ عیار',
+          value: formatNumber(p.gold24),
+          unit: 'تومان / گرم',
+        ),
+      ],
+      // Full width, so the 18k/24k pairs below stay side by side.
+      if (meltedGold != null)
+        [
+          _PriceTile(
+            icon: Icons.local_fire_department_outlined,
+            title: 'طلای آب‌شده نقدی',
+            value: formatNumber(meltedGold),
+            unit: 'تومان / مثقال',
+          ),
+        ],
+      [
+        _realPriceTile(
+          karat: '۱۸',
+          market: p.gold18,
+          real: p.realGold18,
+          brightness: theme.brightness,
+        ),
+        _realPriceTile(
+          karat: '۲۴',
+          market: p.gold24,
+          real: p.realGold24,
+          brightness: theme.brightness,
+        ),
+      ],
     ];
 
     return RefreshIndicator(
@@ -168,19 +185,20 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             padding: const EdgeInsets.all(12),
             sliver: SliverList.list(
               children: [
-                // Two boxes per row. Each row is exactly as tall as its
+                // Up to two boxes per row. Each row is exactly as tall as its
                 // content (both boxes equal), so nothing overflows even with
                 // large text in the phone's settings.
-                for (var i = 0; i < tiles.length; i += 2)
+                for (final row in rows)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: IntrinsicHeight(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(child: tiles[i]),
-                          const SizedBox(width: 8),
-                          Expanded(child: tiles[i + 1]),
+                          for (var i = 0; i < row.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 8),
+                            Expanded(child: row[i]),
+                          ],
                         ],
                       ),
                     ),

@@ -1,5 +1,5 @@
-// Renders the app icon PNGs from the same diamond shown in the menu header
-// (Icons.diamond in the theme's primary color), with a transparent background.
+// Renders the app icon PNGs: the diamond from the menu header (Icons.diamond)
+// filled with a metallic gold gradient, on a transparent background.
 //
 //   flutter test tool/render_app_icon_test.dart
 //   dart run flutter_launcher_icons
@@ -13,9 +13,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _canvas = 1024.0;
 
+/// Light gold at the top left to deep gold at the bottom right.
+const _gold = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0xFFFCE38A), Color(0xFFE6B422), Color(0xFFB8860B)],
+);
+
 Future<void> _render(WidgetTester tester, String path, double iconSize) async {
   final key = GlobalKey();
-  final color = ColorScheme.fromSeed(seedColor: Colors.amber).primary;
   await tester.pumpWidget(
     Center(
       child: RepaintBoundary(
@@ -23,11 +29,15 @@ Future<void> _render(WidgetTester tester, String path, double iconSize) async {
         child: SizedBox.square(
           dimension: _canvas,
           child: Center(
-            child: Icon(
-              Icons.diamond,
-              size: iconSize,
-              color: color,
-              textDirection: TextDirection.ltr,
+            child: ShaderMask(
+              blendMode: BlendMode.srcIn,
+              shaderCallback: _gold.createShader,
+              child: Icon(
+                Icons.diamond,
+                size: iconSize,
+                color: Colors.white, // replaced by the gradient
+                textDirection: TextDirection.ltr,
+              ),
             ),
           ),
         ),

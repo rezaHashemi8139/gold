@@ -1,10 +1,15 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'prices.dart';
 
 final _plugin = FlutterLocalNotificationsPlugin();
 
-/// Same id every time, so each hourly notification replaces the previous one
+/// Tints the notification icon in the notification shade.
+const notificationGold = Color(0xFFD4AF37);
+
+/// Same id every time, so each notification replaces the previous one
 /// instead of piling up.
 const _gold18NotificationId = 18;
 
@@ -90,6 +95,7 @@ Future<void> showNegativeBubbleAlert(Prices p) async {
         'هشدار حباب منفی',
         channelDescription:
             'وقتی قیمت بازار طلای ۱۸ عیار از قیمت واقعی کمتر شود',
+        color: notificationGold,
         importance: Importance.max,
         priority: Priority.max,
         playSound: true,
@@ -114,8 +120,9 @@ Future<void> showGold18Notification(Prices p) async {
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
-        'قیمت ساعتی طلا',
-        channelDescription: 'اعلان ساعتی قیمت طلای ۱۸ عیار و حباب آن',
+        'قیمت طلا',
+        channelDescription: 'اعلان دوره‌ای قیمت طلای ۱۸ عیار و حباب آن',
+        color: notificationGold,
         // High = plays the sound and pops up at the top of the screen.
         importance: Importance.high,
         priority: Priority.high,

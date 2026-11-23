@@ -195,6 +195,45 @@ void main() {
     await disposeApp(tester);
   });
 
+  testWidgets('melted gold gets its own row between market and real prices', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(
+      MyApp(
+        loadPrices: () async => const Prices(
+          ounce: 3535,
+          dollar: 271160,
+          gold18: 23165400,
+          gold24: 30900000,
+          meltedGold: 101661000,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('طلای آب‌شده نقدی'), findsOneWidget);
+    expect(find.text('۱۰۱٬۶۶۱٬۰۰۰'), findsOneWidget);
+    expect(find.text('تومان / مثقال'), findsOneWidget);
+    Offset pos(String t) => tester.getCenter(find.text(t));
+    expect(pos('طلای آب‌شده نقدی').dy, greaterThan(pos('طلای ۱۸ عیار').dy));
+    expect(pos('طلای آب‌شده نقدی').dy, lessThan(pos('قیمت واقعی ۱۸ عیار').dy));
+    // The real-price pair is still side by side.
+    expect(pos('قیمت واقعی ۱۸ عیار').dy, pos('قیمت واقعی ۲۴ عیار').dy);
+
+    await disposeApp(tester);
+  });
+
+  testWidgets('no melted gold tile when it could not be loaded', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(MyApp(loadPrices: FakeLoader([271160]).call));
+    await tester.pumpAndSettle();
+    expect(find.text('طلای آب‌شده نقدی'), findsNothing);
+    await disposeApp(tester);
+  });
+
   testWidgets('negative bubble is shown in green, positive in red', (
     tester,
   ) async {

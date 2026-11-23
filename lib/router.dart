@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'pages/calculator_page.dart';
 import 'pages/home_page.dart';
+import 'pages/settings_page.dart';
 import 'prices.dart';
 
 /// Addresses of all pages in the app.
@@ -17,6 +18,7 @@ import 'prices.dart';
 abstract final class Routes {
   static const home = '/';
   static const calculator = '/calculator';
+  static const settings = '/settings';
 }
 
 GoRouter createRouter({required Future<Prices> Function() loadPrices}) {
@@ -32,11 +34,10 @@ GoRouter createRouter({required Future<Prices> Function() loadPrices}) {
             path: 'calculator', // = Routes.calculator
             builder: (context, state) => const CalculatorPage(),
           ),
-          // New pages go here, e.g.:
-          // GoRoute(
-          //   path: 'settings',
-          //   builder: (context, state) => const SettingsPage(),
-          // ),
+          GoRoute(
+            path: 'settings', // = Routes.settings
+            builder: (context, state) => const SettingsPage(),
+          ),
         ],
       ),
     ],

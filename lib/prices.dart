@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+
+import 'bitycle.dart';
 
 const pricesUrl =
     'https://call3.tgju.org/ajax.json?rev=o03mxECOXPKBXjQI9T3xXR2JlVZtatesyY7hCclie4UbhPeeL7lYa6GgxalL';
@@ -11,19 +14,26 @@ class Prices {
     required this.dollar,
     required this.gold18,
     required this.gold24,
+    this.meltedGold,
   });
 
-  /// Gold ounce price in US dollars.
+  /// Gold ounce price in US dollars. From Bitycle (`alpari:XAUUSD`) when
+  /// loaded by [fetchPrices].
   final double ounce;
 
-  /// US dollar in Toman (API gives Rial, so divided by 10).
+  /// US dollar in Toman. From Bitycle (`bst:USDIRT`) when loaded by
+  /// [fetchPrices].
   final double dollar;
 
-  /// Market price of 18k gold, per gram, in Toman.
+  /// Market price of 18k gold, per gram, in Toman. From tgju.
   final double gold18;
 
-  /// Market price of 24k gold, per gram, in Toman.
+  /// Market price of 24k gold, per gram, in Toman. From tgju.
   final double gold24;
+
+  /// Cash melted gold (طلای آب‌شده نقدی), per mithqal, in Toman. From Bitycle
+  /// (`brs:GOLDMELTEDIRT`); null when it couldn't be loaded.
+  final double? meltedGold;
 
   static const gramsPerTroyOunce = 31.1034768;
   static const purity18k = 0.750; // 18 karat = 750 parts gold per 1000
@@ -35,6 +45,7 @@ class Prices {
   /// Intrinsic 18k price per gram: the 24k price × 0.750.
   double get realGold18 => realGold24 * purity18k;
 
+  /// Parses the tgju response (the existing gold price API).
   factory Prices.fromJson(Map<String, dynamic> json) {
     final current = json['current'] as Map<String, dynamic>;
     return Prices(
@@ -74,7 +85,52 @@ String bubbleText(Bubble b) =>
     '${formatNumber(b.amount.abs())} تومان '
     '(${formatNumber(b.percent.abs(), decimals: 2)}٪)';
 
+/// Shared so symbol metadata stays cached between refreshes.
+final bitycle = BitycleClient();
+
+/// Gold ounce and dollar from Bitycle, 18k/24k gold from tgju, melted gold
+/// from Bitycle. All requests run in parallel. Melted gold is optional: if it
+/// fails, the other prices (and the hourly notification) still work.
 Future<Prices> fetchPrices() async {
+  final meltedGold = bitycle
+      .fetchQuote(BitycleAsset.meltedGold)
+      .then<BitycleQuote?>(
+        (q) => q,
+        onError: (Object e) {
+          debugPrint('Loading melted gold failed: $e');
+          return null;
+        },
+      );
+  final results = await Future.wait<Object?>([
+    fetchTgjuPrices(),
+    bitycle.fetchQuote(BitycleAsset.goldOunce),
+    bitycle.fetchQuote(BitycleAsset.dollar),
+    meltedGold,
+  ]);
+  return combinePrices(
+    tgju: results[0] as Prices,
+    ounce: results[1] as BitycleQuote,
+    dollar: results[2] as BitycleQuote,
+    meltedGold: results[3] as BitycleQuote?,
+  );
+}
+
+/// Takes 18k and 24k gold from tgju and the other prices from Bitycle.
+Prices combinePrices({
+  required Prices tgju,
+  required BitycleQuote ounce,
+  required BitycleQuote dollar,
+  BitycleQuote? meltedGold,
+}) => Prices(
+  ounce: ounce.value,
+  dollar: dollar.value,
+  gold18: tgju.gold18,
+  gold24: tgju.gold24,
+  meltedGold: meltedGold?.value,
+);
+
+/// The existing gold price API (tgju), unchanged.
+Future<Prices> fetchTgjuPrices() async {
   final response = await http
       .get(
         Uri.parse(pricesUrl),
