@@ -6,8 +6,11 @@
 .DS_Store
 .atom/
 .build/
-.build/
 /export/
+# Built app packages: too big for git (GitHub refuses files over 100 MB).
+*.apk
+*.aab
+*.ipa
 .history
 .svn/
 .swiftpm/
