@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -66,5 +67,28 @@ void main() {
     expect(await SharedPreferencesAsync().getString('theme_mode'), 'light');
 
     await tester.pumpWidget(const SizedBox()); // stop the 30s timer
+  });
+
+  testWidgets('theme switch labels never break onto two lines', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400); // Pixel 8
+    tester.view.devicePixelRatio = 2.625;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(const MyApp(loadPrices: _fakePrices));
+    await tester.pumpAndSettle();
+    await _openMenu(tester);
+
+    for (final label in ['روشن', 'تیره', 'سیستم']) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: 0, extentOffset: label.length),
+      );
+      final lines = boxes.map((b) => b.top).toSet();
+      expect(lines, hasLength(1), reason: '"$label" wrapped');
+    }
+
+    await tester.pumpWidget(const SizedBox());
   });
 }

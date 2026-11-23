@@ -145,21 +145,27 @@ class _ThemeModePicker extends StatelessWidget {
             width: double.infinity,
             child: SegmentedButton<ThemeMode>(
               showSelectedIcon: false,
+              // Less side padding leaves room for icon + word in each third.
+              style: const ButtonStyle(
+                padding: WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 8),
+                ),
+              ),
               segments: const [
                 ButtonSegment(
                   value: ThemeMode.light,
                   icon: Icon(Icons.light_mode_outlined),
-                  label: Text('روشن'),
+                  label: _SegmentLabel('روشن'),
                 ),
                 ButtonSegment(
                   value: ThemeMode.dark,
                   icon: Icon(Icons.dark_mode_outlined),
-                  label: Text('تیره'),
+                  label: _SegmentLabel('تیره'),
                 ),
                 ButtonSegment(
                   value: ThemeMode.system,
                   icon: Icon(Icons.brightness_auto_outlined),
-                  label: Text('سیستم'),
+                  label: _SegmentLabel('سیستم'),
                 ),
               ],
               selected: {controller.value},
@@ -170,4 +176,18 @@ class _ThemeModePicker extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A segment's word on a single line: shrinks a little if it doesn't fit
+/// (narrow phone, large system font) instead of breaking mid-word.
+class _SegmentLabel extends StatelessWidget {
+  const _SegmentLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(text, maxLines: 1, softWrap: false),
+  );
 }
