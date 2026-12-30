@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material icon "diamond" (Google, Apache License 2.0). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12.141,3L11.859,3L9.188,8.25L14.813,8.25L12.141,3ZM16.453,8.25L21.609,8.25L18.984,3L13.828,3L16.453,8.25ZM21.375,9.75L12.75,9.75L12.75,20.109L21.375,9.75ZM11.25,20.109L11.25,9.75L2.625,9.75L11.25,20.109ZM7.547,8.25L10.172,3L5.016,3L2.391,8.25L7.547,8.25Z" />
+</vector>

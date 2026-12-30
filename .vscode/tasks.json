@@ -1,0 +1,50 @@
+{
+  // Ctrl+Shift+B builds the release APK. The others: Ctrl+Shift+P > "Tasks: Run Task".
+  // The finished file is put in the build folder.
+  "version": "2.0.0",
+  "command": "./gradlew",
+  "windows": {
+    "command": ".\\gradlew.bat",
+    "options": {
+      // The Java that comes with Android Studio.
+      "env": { "JAVA_HOME": "C:\\Program Files\\Android\\Android Studio\\jbr" }
+    }
+  },
+  "type": "shell",
+  "problemMatcher": [],
+  "presentation": { "reveal": "always", "panel": "shared", "clear": true },
+  "tasks": [
+    {
+      "label": "Build release APK",
+      "detail": "build/tala.apk",
+      "args": ["assembleRelease"],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Build debug APK",
+      "detail": "build/tala-debug.apk",
+      "args": ["assembleDebug"],
+      "group": "build"
+    },
+    {
+      "label": "Build release bundle (AAB)",
+      "detail": "build/tala.aab, for app stores",
+      "args": ["bundleRelease"],
+      "group": "build"
+    },
+    {
+      "label": "Install on phone (debug)",
+      "detail": "Needs a connected phone with USB debugging",
+      "args": ["installDebug"]
+    },
+    {
+      "label": "Run tests",
+      "args": ["testDebugUnitTest"],
+      "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "Clean",
+      "args": ["clean"]
+    }
+  ]
+}
