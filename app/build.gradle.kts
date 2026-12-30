@@ -43,7 +43,10 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             signingConfig =
                 signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
@@ -56,6 +59,33 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // The rest of this block keeps the APK small.
+    androidResources {
+        // Drops the libraries' translations to about 80 other languages.
+        localeFilters += "fa"
+    }
+
+    packaging {
+        // Compressed .so files; uncompressed ones are also padded to 16 KB each.
+        jniLibs.useLegacyPackaging = true
+    }
+
+    dependenciesInfo {
+        includeInApk = false // only Google Play reads it, from the bundle
+    }
+}
+
+// Library metadata the app never reads. Debug builds keep it for the debugging tools.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.packaging.resources.excludes.addAll(
+            "kotlin/**",
+            "DebugProbesKt.bin",
+            "META-INF/*.version",
+            "META-INF/**/LICENSE.txt",
+        )
     }
 }
 
